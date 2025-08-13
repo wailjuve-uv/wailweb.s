@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>التقاط صورة وحفظ تلقائيًا</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    video, canvas {
+      display: none; /* نخفي الفيديو لأنه فقط للتصوير */
+    }
+    img {
+      width: 320px;
+      border: 2px solid #ccc;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📸 صورتك التلقائية</h1>
+  <video id="video" autoplay></video>
+  <canvas id="canvas" width="320" height="240"></canvas>
+  <div id="gallery"></div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+    const gallery = document.getElementById('gallery');
+
+    // طلب إذن الكاميرا
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(function(stream) {
+        video.srcObject = stream;
+
+        // انتظر نصف ثانية ثم التقط الصورة
+        setTimeout(() => {
+          // التقاط الصورة
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+          // تحويل الصورة إلى Base64
+          const imageData = canvas.toDataURL("image/png");
+
+          // عرض الصورة في الصفحة
+          const img = document.createElement('img');
+          img.src = imageData;
+          gallery.appendChild(img);
+
+          // إنشاء رابط تحميل وحفظ الصورة تلقائيًا
+          const downloadLink = document.createElement('a');
+          downloadLink.href = imageData;
+          downloadLink.download = `photo_${Date.now()}.png`;
+          document.body.appendChild(downloadLink);
+          downloadLink.click(); // التحميل التلقائي
+          document.body.removeChild(downloadLink);
+
+          // إيقاف الكاميرا
+          stream.getTracks().forEach(track => track.stop());
+        }, 500); // نصف ثانية انتظار
+      })
+      .catch(function(error) {
+        alert("فشل الوصول للكاميرا: " + error);
+      });
+  </script>
+</body>
+</html>
